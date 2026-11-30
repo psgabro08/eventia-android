@@ -48,7 +48,7 @@ data class EventDto(
 )
 
 data class ApiErrorDto(
-    val code: String?,
-    val message: String?,
-    val fields: Map<String, String>?
+    val message: String? = null,
+    val errors: Map<String, List<String>>? = null,
+    val fields: Map<String, String>? = null
 )

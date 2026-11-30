@@ -29,11 +29,18 @@ suspend fun <T, R> safeApiCall(
                 Gson().fromJson(errorJson, ApiErrorDto::class.java)
             }.getOrNull()
 
+            val validationDetails = parsedError?.errors
+                ?.values
+                ?.flatten()
+                ?.joinToString("\n")
+
             val message = when {
+                !validationDetails.isNullOrBlank() -> validationDetails
                 !parsedError?.message.isNullOrBlank() -> parsedError!!.message!!
                 response.code() == 401 -> "Sesión expirada o credenciales incorrectas."
                 response.code() == 404 -> "El recurso solicitado no existe."
                 response.code() == 409 -> "Ya estás inscrito o no quedan cupos disponibles."
+                response.code() == 422 -> "Datos inválidos. Revisa el correo y usa una contraseña más segura."
                 else -> "Error del servidor (${response.code()})."
             }
             Resource.Error(message, parsedError?.fields ?: emptyMap())
